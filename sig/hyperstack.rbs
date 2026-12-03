@@ -1,0 +1,110 @@
+module Hyperstack
+  module State
+    module Observable
+      module ClassMethods
+        def observe: [T] () { () -> T } -> T
+        def mutate: [T] () { () -> T } -> T
+        def state_reader: (*Symbol names) -> void
+        def state_writer: (*Symbol names) -> void
+        def state_accessor: (*Symbol names) -> void
+        def observer: (Symbol name) { (*untyped) [self: untyped] -> untyped } -> void
+        def mutator: (Symbol name) { (*untyped) [self: untyped] -> untyped } -> void
+      end
+
+      def mutate: () ?{ () -> untyped } -> untyped
+    end
+  end
+
+  module Internal
+    module Component
+      class Validator
+        def optional: (Symbol name, ?Hash[Symbol, untyped] opts) -> void
+        def requires: (Symbol name, ?Hash[Symbol, untyped] opts) -> void
+      end
+
+      module Tags
+        def self.included: (Class component) -> void
+        def self.original_included: (Class component) -> void
+        def self.find_name_and_parent: (Class component) -> [String, Module]?
+      end
+    end
+  end
+
+  module Component
+    def self.const_set: (Symbol name, untyped value) -> untyped
+
+    module ReactAPI
+      def self.create_element: (Class component, ?Hash[Symbol, untyped] props) -> untyped
+      def self.render: (untyped element, untyped container) -> untyped
+    end
+
+    class Event
+      def prevent_default: () -> void
+      def stop_propagation: () -> void
+      def target: () -> untyped
+    end
+
+    class Element
+      def on: (Symbol event_name) { (Event) -> untyped } -> Element
+    end
+
+    class Children
+      def render: () -> void
+    end
+  end
+end
+
+class HyperComponent
+  def self.param: (Symbol name, ?Hash[Symbol, untyped] opts) -> void
+  def self.params: () { () [self: Hyperstack::Internal::Component::Validator] -> void } -> void
+  def self.fires: (Symbol name, ?Hash[Symbol, untyped] opts) -> void
+  def self.param_accessor_style: (Symbol style) -> void
+  def self.before_mount: () { () [self: instance] -> void } -> void
+  def self.after_mount: () { () [self: instance] -> void } -> void
+  def self.render: (?untyped container, ?Hash[Symbol, untyped] params) { () [self: instance] -> untyped } -> void
+
+  def children: () -> Hyperstack::Component::Children
+  def mutate: () ?{ () -> untyped } -> untyped
+  def toggle: (Symbol var) -> bool
+
+  def DIV: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def HEADER: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def MAIN: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def SECTION: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def H1: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def H2: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def P: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def SPAN: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def FORM: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def INPUT: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def SELECT: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def OPTION: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def BUTTON: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def UL: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  def LI: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+end
+
+module Dry
+  module Schema
+    class KeyMacro
+      def filled: (*untyped args, **untyped opts) -> void
+    end
+
+    class DSL
+      def required: (Symbol name) -> KeyMacro
+      def optional: (Symbol name) -> KeyMacro
+    end
+  end
+
+  module Validation
+    class Result
+      def success?: () -> bool
+      def errors: () -> untyped
+    end
+
+    class Contract
+      def self.params: () { () [self: Dry::Schema::DSL] -> void } -> void
+      def call: (Hash[Symbol, untyped] input) -> Result
+    end
+  end
+end

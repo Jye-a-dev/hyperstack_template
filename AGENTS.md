@@ -1,0 +1,26 @@
+# AGENTS.md — Quy tắc kiến trúc Hyperstack SPA
+
+- **Ngôn ngữ & Stack**: Ứng dụng SPA (CSR) viết bằng Ruby (`HyperComponent` / `Hyperstack::Component::Base`) biên dịch sang JavaScript qua **Opal**, kết hợp **Vite**, **TypeScript** và **Tailwind CSS v4**.
+- **Cú pháp Hyperstack hiện đại (BẮT BUỘC)**:
+  - Kế thừa `HyperComponent` (hoặc `Hyperstack::Component::Base`) trong `app/hyperstack/`.
+  - Dùng macro `render`, `param`, `params { optional ... }`, `fires`, `before_mount`, `mutate`, và `.on(:event)`.
+  - Dùng `Hyperstack::State::Observable` (`state_reader`, `mutator`, `observer`) trong `app/hyperstack/stores/`.
+- **CẤM TUYỆT ĐỐI**:
+  - Không dùng cú pháp legacy `Hyperloop` (`Hyperloop::Component`, `Hyperloop::Store`, v.v.).
+  - Không dùng `react-rails` Rails server-side rendering hay Sprockets; mọi thứ chạy CSR qua Vite + Opal.
+  - Không dùng Tailwind CSS v3 (`tailwind.config.js`, `@tailwind base/components/utilities`). Luôn dùng `@import 'tailwindcss';` và `@theme` trong `src/styles/main.css`.
+  - Không hardcode URL/port trong code hay `package.json`; đọc qua `.env` và validate bằng Zod (`src/config/env.ts`) và `HyperstackApp::Config::Env` (`app/hyperstack/config/env.rb`).
+- **Kiến trúc thư mục (Thin Pages + Feature-Based Hybrid)**:
+  - `app/hyperstack/pages/`: trang mỏng, chỉ ghép layout và gọi feature components.
+  - `app/hyperstack/components/ui/`: UI primitives tái sử dụng, styling bằng Tailwind v4.
+  - `app/hyperstack/features/<name>/`: tách rõ `api/`, `components/`, `schemas/`, `services/`, `types/`.
+  - `app/hyperstack/stores/`: reactive state stores dùng `Hyperstack::State::Observable`.
+  - `sig/`: bắt buộc cập nhật chữ ký RBS khi thêm/sửa class Ruby để `steep check` pass 100%.
+- **Validation & Type Safety**:
+  - Client env validate bằng **Zod** (`src/config/env.ts`).
+  - Domain contracts phía Ruby validate bằng `dry-validation` (`ExampleContract`) và helper tương thích Opal (`ExampleValidator`).
+  - Không bỏ qua lỗi TypeScript (`tsc --noEmit`), Steep (`steep check`), RuboCop, hoặc ESLint.
+- **Cổng kiểm tra bắt buộc trước khi commit**:
+  - `npm run type-check` (Steep + TypeScript)
+  - `npm run lint` (RuboCop + ESLint)
+  - `npm run build` (Opal compile + `tsc --noEmit` + `vite build`)

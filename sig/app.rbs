@@ -1,0 +1,133 @@
+module HyperstackApp
+  module Config
+    module Env
+      def self.app_url: () -> String
+      def self.api_base_url: () -> String
+    end
+  end
+end
+
+module Components
+  module Ui
+    class Badge < HyperComponent
+      TONE_CLASSES: Hash[Symbol, String]
+
+      def label: () -> String
+      def tone: () -> Symbol
+    end
+
+    class Button < HyperComponent
+      VARIANT_CLASSES: Hash[Symbol, String]
+
+      def variant: () -> Symbol
+      def button_type: () -> String
+      def disabled: () -> bool
+      def extra_class: () -> String
+      def click!: (Hyperstack::Component::Event evt) -> void
+    end
+
+    class Card < HyperComponent
+      def title: () -> String
+      def subtitle: () -> String
+      def extra_class: () -> String
+    end
+
+    def self.Badge: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+    def self.Button: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+    def self.Card: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+  end
+end
+
+module Stores
+  class ExampleStore
+    extend Hyperstack::State::Observable::ClassMethods
+
+    self.@items: Array[Features::Example::Types::Item]
+    self.@active_filter: String
+    self.@next_id: Integer
+
+    def self.items: () -> Array[Features::Example::Types::Item]
+    def self.active_filter: () -> String
+    def self.seed_items: (Array[Features::Example::Types::Item] initial_items) -> Array[Features::Example::Types::Item]
+    def self.update_filter: (String filter_name) -> String
+    def self.add_item: (title: String, category: String) -> Features::Example::Types::Item
+    def self.toggle_item: (Integer item_id) -> Array[Features::Example::Types::Item]
+    def self.remove_item: (Integer item_id) -> Array[Features::Example::Types::Item]
+    def self.filtered_items: () -> Array[Features::Example::Types::Item]
+    def self.completed_count: () -> Integer
+  end
+end
+
+module Features
+  module Example
+    module Types
+      CATEGORIES: Array[String]
+
+      class Item
+        attr_reader id: Integer
+        attr_reader title: String
+        attr_reader category: String
+        attr_reader completed: bool
+
+        def initialize: (id: Integer, title: String, category: String, ?completed: bool) -> void
+        def toggle_completed: () -> Item
+        def to_h: () -> { id: Integer, title: String, category: String, completed: bool }
+      end
+    end
+
+    module Schemas
+      type validation_data = { title: String, category: String }
+      type validation_result = {
+        valid: bool,
+        errors: Array[String],
+        data: validation_data
+      }
+
+      module ExampleValidator
+        def self.validate_input: (title: String, category: String) -> validation_result
+      end
+
+      class ExampleContract < Dry::Validation::Contract
+      end
+    end
+
+    module Api
+      module ExampleApi
+        def self.endpoint_url: () -> String
+        def self.default_items: () -> Array[Features::Example::Types::Item]
+      end
+    end
+
+    module Services
+      module ExampleService
+        type create_result = {
+          valid: bool,
+          errors: Array[String],
+          ?data: Schemas::validation_data,
+          ?item: Types::Item
+        }
+
+        def self.bootstrap!: () -> void
+        def self.create_item: (title: String, category: String) -> create_result
+      end
+    end
+
+    module Components
+      class ExampleWidget < HyperComponent
+        @draft_title: String
+        @draft_category: String
+        @error_message: String
+
+        def heading: () -> String
+        def handle_submit: (Hyperstack::Component::Event evt) -> void
+      end
+
+      def self.ExampleWidget: (?Hash[Symbol, untyped] attrs) ?{ () -> untyped } -> Hyperstack::Component::Element
+    end
+  end
+end
+
+module Pages
+  class HomePage < HyperComponent
+  end
+end

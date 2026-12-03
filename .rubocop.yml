@@ -1,0 +1,41 @@
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+  Exclude:
+    - 'vendor/**/*'
+    - 'node_modules/**/*'
+    - 'dist/**/*'
+    - 'src/generated/**/*'
+
+Style/Documentation:
+  Enabled: false
+
+Style/FrozenStringLiteralComment:
+  Enabled: false
+
+Layout/EndOfLine:
+  EnforcedStyle: lf
+
+Layout/LineLength:
+  Max: 120
+
+Style/MultilineBlockChain:
+  Exclude:
+    - 'app/hyperstack/**/*'
+
+Metrics/MethodLength:
+  Max: 40
+  Exclude:
+    - 'app/hyperstack/**/*'
+
+Metrics/AbcSize:
+  Max: 30
+  Exclude:
+    - 'app/hyperstack/**/*'
+
+Metrics/BlockLength:
+  Exclude:
+    - 'app/hyperstack/**/*'
+
+Metrics/ClassLength:
+  Max: 160
